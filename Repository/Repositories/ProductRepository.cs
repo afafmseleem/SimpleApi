@@ -1,0 +1,39 @@
+using Core.Entities;
+using Core.Interfaces.Repository;
+using Microsoft.EntityFrameworkCore;
+
+namespace Repository.Repositories;
+
+public class ProductRepository(SimpleApiDbContext context) : IProductRepository
+{
+    public async Task<IEnumerable<Product>> GetAllAsync()
+    {
+        return await context.Products
+            .AsNoTracking()
+            .OrderBy(p => p.Id)
+            .ToListAsync();
+    }
+
+    public async Task<Product?> GetByIdAsync(int id)
+    {
+        return await context.Products.FindAsync(id);
+    }
+
+    public async Task AddAsync(Product product)
+    {
+        context.Products.Add(product);
+        await context.SaveChangesAsync();
+    }
+
+    public async Task UpdateAsync(Product product)
+    {
+        context.Products.Update(product);
+        await context.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(Product product)
+    {
+        context.Products.Remove(product);
+        await context.SaveChangesAsync();
+    }
+}

@@ -1,0 +1,67 @@
+<h1>Categories</h1>
+
+<section class="card">
+  @if (editing(); as current) {
+    <h2>Edit "{{ current.name }}"</h2>
+  } @else {
+    <h2>New category</h2>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label for="name">Name</label>
+    <input id="name" formControlName="name" maxlength="100" autocomplete="off" />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <p class="field-error">Name is required.</p>
+    }
+
+    <label for="description">Description <span class="muted">(optional)</span></label>
+    <textarea id="description" formControlName="description" maxlength="200" rows="2"></textarea>
+
+    <div class="actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Add category' }}
+      </button>
+      @if (editing()) {
+        <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+  </form>
+</section>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+<section class="card">
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (categories().length === 0) {
+    <p class="muted">No categories yet.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Id</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (category of categories(); track category.id) {
+          <tr [class.selected]="editing()?.id === category.id">
+            <td class="muted">{{ category.id }}</td>
+            <td class="name">{{ category.name }}</td>
+            <td>{{ category.description ?? '—' }}</td>
+            <td class="muted">{{ category.createdAt | date: 'mediumDate' }}</td>
+            <td class="row-actions">
+              <button type="button" class="link" (click)="startEdit(category)">Edit</button>
+              <button type="button" class="link danger" (click)="remove(category)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

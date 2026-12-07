@@ -1,0 +1,34 @@
+@SimpleApi_HostAddress = http://localhost:5294
+
+### Get all products
+GET {{SimpleApi_HostAddress}}/api/products
+Accept: application/json
+
+### Get product by id
+GET {{SimpleApi_HostAddress}}/api/products/1
+Accept: application/json
+
+### Create product
+POST {{SimpleApi_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Monitor",
+  "description": "24 inch IPS",
+  "price": 4500,
+  "stock": 15
+}
+
+### Update product
+PUT {{SimpleApi_HostAddress}}/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Laptop",
+  "description": "Dell Latitude 5450",
+  "price": 27000,
+  "stock": 8
+}
+
+### Delete product
+DELETE {{SimpleApi_HostAddress}}/api/products/3
