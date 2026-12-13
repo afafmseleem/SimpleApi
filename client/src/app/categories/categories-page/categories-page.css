@@ -51,7 +51,8 @@ textarea:focus {
   border-color: transparent;
 }
 
-input.ng-touched.ng-invalid {
+input.invalid,
+textarea.invalid {
   border-color: var(--danger);
 }
 

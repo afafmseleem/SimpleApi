@@ -7,19 +7,32 @@
     <h2>New category</h2>
   }
 
-  <form [formGroup]="form" (ngSubmit)="save()">
+  <form [formRoot]="categoryForm">
     <label for="name">Name</label>
-    <input id="name" formControlName="name" maxlength="100" autocomplete="off" />
-    @if (form.controls.name.touched && form.controls.name.invalid) {
-      <p class="field-error">Name is required.</p>
+    <input
+      id="name"
+      autocomplete="off"
+      [formField]="categoryForm.name"
+      [class.invalid]="categoryForm.name().touched() && categoryForm.name().invalid()"
+    />
+    @if (categoryForm.name().touched() && categoryForm.name().invalid()) {
+      <p class="field-error">{{ categoryForm.name().errors()[0].message }}</p>
     }
 
     <label for="description">Description <span class="muted">(optional)</span></label>
-    <textarea id="description" formControlName="description" maxlength="200" rows="2"></textarea>
+    <textarea
+      id="description"
+      rows="2"
+      [formField]="categoryForm.description"
+      [class.invalid]="categoryForm.description().touched() && categoryForm.description().invalid()"
+    ></textarea>
+    @if (categoryForm.description().touched() && categoryForm.description().invalid()) {
+      <p class="field-error">{{ categoryForm.description().errors()[0].message }}</p>
+    }
 
     <div class="actions">
-      <button type="submit" [disabled]="saving()">
-        {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Add category' }}
+      <button type="submit" [disabled]="categoryForm().submitting()">
+        {{ categoryForm().submitting() ? 'Saving…' : editing() ? 'Save changes' : 'Add category' }}
       </button>
       @if (editing()) {
         <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
@@ -33,9 +46,13 @@
 }
 
 <section class="card">
-  @if (loading()) {
+  @if (categories.error()) {
+    <p class="alert" role="alert">
+      Could not load categories. Is the API running? (dotnet run --project API)
+    </p>
+  } @else if (!categories.hasValue()) {
     <p class="muted">Loading…</p>
-  } @else if (categories().length === 0) {
+  } @else if (categories.value().length === 0) {
     <p class="muted">No categories yet.</p>
   } @else {
     <table>
@@ -49,7 +66,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (category of categories(); track category.id) {
+        @for (category of categories.value(); track category.id) {
           <tr [class.selected]="editing()?.id === category.id">
             <td class="muted">{{ category.id }}</td>
             <td class="name">{{ category.name }}</td>
