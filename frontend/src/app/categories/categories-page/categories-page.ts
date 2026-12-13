@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, pattern, required } from '@angular/forms/signals';
 import { Category, CategoryInput } from '../category';
 import { CategoryService } from '../category-service';
@@ -22,14 +22,27 @@ const emptyForm: CategoryFormModel = { name: '', description: '' };
 export class CategoriesPage {
   private readonly categoryService = inject(CategoryService);
 
+  // The two pop-ups in the template (#formDialog and #deleteDialog).
+  private readonly formDialog = viewChild.required<ElementRef<HTMLDialogElement>>('formDialog');
+  private readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
+
   // The list from GET /api/categories, with value(), isLoading() and error().
   protected readonly categories = this.categoryService.categories;
 
-  // The category being edited, or null when the form adds a new one.
+  // The category in the form pop-up, or null when it adds a new one.
   protected readonly editing = signal<Category | null>(null);
 
-  // An error from saving or deleting, shown above the list.
-  protected readonly error = signal<string | null>(null);
+  // The category in the delete pop-up.
+  protected readonly deleting = signal<Category | null>(null);
+  protected readonly deleteInProgress = signal(false);
+
+  // Error messages: one inside the form pop-up, one above the table.
+  protected readonly formError = signal<string | null>(null);
+  protected readonly pageError = signal<string | null>(null);
+
+  // Short message in the corner, e.g. "Category added."
+  protected readonly toast = signal<string | null>(null);
+  private toastTimer?: ReturnType<typeof setTimeout>;
 
   private readonly model = signal<CategoryFormModel>({ ...emptyForm });
 
@@ -54,32 +67,39 @@ export class CategoriesPage {
     },
   );
 
-  protected startEdit(category: Category): void {
-    this.editing.set(category);
-    this.error.set(null);
-    this.categoryForm().reset({ name: category.name, description: category.description ?? '' });
+  protected openCreate(): void {
+    this.openForm(null, emptyForm);
   }
 
-  protected cancelEdit(): void {
-    this.editing.set(null);
-    this.categoryForm().reset({ ...emptyForm });
+  protected openEdit(category: Category): void {
+    this.openForm(category, { name: category.name, description: category.description ?? '' });
   }
 
-  protected async remove(category: Category): Promise<void> {
-    // The database deletes a category's products with it (cascade delete).
-    const ok = confirm(
-      `Delete "${category.name}"?\n\nAny products in this category will be deleted too.`,
-    );
-    if (!ok) return;
+  protected askDelete(category: Category): void {
+    this.pageError.set(null);
+    this.deleting.set(category);
+    this.deleteDialog().nativeElement.showModal();
+  }
 
-    this.error.set(null);
+  protected async confirmDelete(category: Category): Promise<void> {
+    this.deleteInProgress.set(true);
     try {
       await this.categoryService.delete(category.id);
-      if (this.editing()?.id === category.id) this.cancelEdit();
+      this.showToast('Category deleted.');
     } catch (err) {
-      this.error.set(this.describe(err, 'delete'));
+      this.pageError.set(this.describe(err, 'delete'));
     }
+    this.deleteInProgress.set(false);
+    this.deleteDialog().nativeElement.close();
     this.categories.reload();
+  }
+
+  private openForm(category: Category | null, values: CategoryFormModel): void {
+    this.editing.set(category);
+    this.formError.set(null);
+    this.pageError.set(null);
+    this.categoryForm().reset({ ...values });
+    this.formDialog().nativeElement.showModal();
   }
 
   private async save(): Promise<void> {
@@ -87,20 +107,32 @@ export class CategoriesPage {
     const input: CategoryInput = { name: name.trim(), description: description.trim() || null };
     const current = this.editing();
 
-    this.error.set(null);
+    this.formError.set(null);
     try {
       if (current) {
         await this.categoryService.update(current.id, input);
+        this.showToast('Category updated.');
       } else {
         await this.categoryService.create(input);
+        this.showToast('Category added.');
       }
-      this.cancelEdit();
+      this.formDialog().nativeElement.close();
     } catch (err) {
-      this.error.set(this.describe(err, 'save'));
-      // 404: someone else deleted it, so stop editing it.
-      if (err instanceof HttpErrorResponse && err.status === 404) this.cancelEdit();
+      if (err instanceof HttpErrorResponse && err.status === 404) {
+        // Someone else deleted it: close the pop-up and say so above the table.
+        this.formDialog().nativeElement.close();
+        this.pageError.set(this.describe(err, 'save'));
+      } else {
+        this.formError.set(this.describe(err, 'save'));
+      }
     }
     this.categories.reload();
+  }
+
+  private showToast(message: string): void {
+    clearTimeout(this.toastTimer);
+    this.toast.set(message);
+    this.toastTimer = setTimeout(() => this.toast.set(null), 3000);
   }
 
   // Turns an error from the API into a message for the page.
