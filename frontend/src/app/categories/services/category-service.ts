@@ -1,8 +1,9 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { Category, CategoryInput } from './category';
+import { Category, CategoryInput } from '../models/category';
 
+// SERVICE: the only place that calls the API. Components ask it for data.
 // Talks to CategoriesController in the API.
 // "/api/..." goes to the .NET API through proxy.conf.json.
 @Injectable({ providedIn: 'root' })

@@ -2,8 +2,8 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormField, FormRoot, form, maxLength, pattern, required } from '@angular/forms/signals';
-import { Category, CategoryInput } from '../category';
-import { CategoryService } from '../category-service';
+import { Category, CategoryInput } from '../../models/category';
+import { CategoryService } from '../../services/category-service';
 
 // What the form holds while the user types.
 interface CategoryFormModel {
@@ -13,6 +13,8 @@ interface CategoryFormModel {
 
 const emptyForm: CategoryFormModel = { name: '', description: '' };
 
+// COMPONENT: the page the user sees (.html + .css) and what happens on clicks.
+// It gets its data from CategoryService, never from the API directly.
 @Component({
   selector: 'app-categories-page',
   imports: [FormRoot, FormField, DatePipe],
