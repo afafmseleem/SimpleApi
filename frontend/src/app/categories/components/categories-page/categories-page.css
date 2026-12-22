@@ -1,4 +1,4 @@
-/* Only what is special to this page. Buttons, table, fields and dialogs are in src/styles.css. */
+/* Only what is special to this page. Buttons and table are in src/styles.css. */
 
 .page-header {
   display: flex;
@@ -48,25 +48,4 @@
 
 .nowrap {
   white-space: nowrap;
-}
-
-.col-actions {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.col-actions .btn + .btn {
-  margin-left: 6px;
-}
-
-/* Small message in the corner after saving or deleting */
-.toast {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  padding: 10px 16px;
-  border-radius: 8px;
-  background: var(--text);
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.2);
 }

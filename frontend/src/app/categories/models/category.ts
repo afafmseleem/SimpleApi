@@ -7,9 +7,3 @@ export interface Category {
   description: string | null;
   createdAt: string;
 }
-
-// Same shape as CreateCategoryDto and UpdateCategoryDto in the API.
-export interface CategoryInput {
-  name: string;
-  description: string | null;
-}
