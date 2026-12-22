@@ -32,6 +32,7 @@
           <th>Name</th>
           <th>Description</th>
           <th>Created</th>
+          <th class="col-actions"><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -41,6 +42,11 @@
             <td class="name">{{ category.name }}</td>
             <td class="muted">{{ category.description ?? '—' }}</td>
             <td class="muted nowrap">{{ category.createdAt | date: 'mediumDate' }}</td>
+            <td class="col-actions">
+              <button type="button" class="btn btn-danger-outline btn-sm" (click)="deleteCategory(category)">
+                Delete
+              </button>
+            </td>
           </tr>
         }
       </tbody>

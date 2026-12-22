@@ -49,3 +49,7 @@
 .nowrap {
   white-space: nowrap;
 }
+
+.col-actions {
+  text-align: right;
+}
