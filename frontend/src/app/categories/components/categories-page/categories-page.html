@@ -43,8 +43,13 @@
             <td class="muted">{{ category.description ?? '—' }}</td>
             <td class="muted nowrap">{{ category.createdAt | date: 'mediumDate' }}</td>
             <td class="col-actions">
-              <button type="button" class="btn btn-danger-outline btn-sm" (click)="deleteCategory(category)">
-                Delete
+              <button
+                type="button"
+                class="btn btn-danger-outline btn-sm"
+                [disabled]="deletingId() === category.id"
+                (click)="deleteCategory(category)"
+              >
+                {{ deletingId() === category.id ? 'Deleting…' : 'Delete' }}
               </button>
             </td>
           </tr>
