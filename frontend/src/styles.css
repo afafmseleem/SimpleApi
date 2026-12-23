@@ -127,7 +127,8 @@ h1 {
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -137,7 +138,8 @@ h1 {
 }
 
 .field input:focus,
-.field textarea:focus {
+.field textarea:focus,
+.field select:focus {
   outline: 2px solid var(--primary);
   outline-offset: -1px;
   border-color: transparent;

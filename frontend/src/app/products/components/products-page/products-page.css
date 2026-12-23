@@ -1,0 +1,109 @@
+/* Only what is special to this page. Buttons, table and fields are in src/styles.css. */
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+}
+
+/* Loading, empty and error messages inside the table card */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.state p {
+  margin: 0;
+}
+
+/* Table columns */
+.col-id {
+  width: 72px;
+}
+
+.id-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+/* Numbers sit on the right so their digits line up */
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.col-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Space between the Edit and Delete buttons */
+.col-actions .btn + .btn {
+  margin-left: 6px;
+}
+
+/* The row whose product is in the form right now */
+.editing-row td {
+  background: #eef3fe;
+}
+
+/* The form above the table: two rows of fields */
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.form-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.form-row .field {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* Push the buttons down so they line up with the inputs, not the labels */
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 27px;
+}
+
+.form-actions .btn {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
