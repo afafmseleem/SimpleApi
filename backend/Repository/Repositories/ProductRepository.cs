@@ -11,12 +11,15 @@ public class ProductRepository(SimpleApiDbContext context) : IProductRepository
         return await context.Products
             .AsNoTracking()
             .OrderBy(p => p.Id)
+            .Include(p => p.Category)
             .ToListAsync();
     }
 
     public async Task<Product?> GetByIdAsync(int id)
     {
-        return await context.Products.FindAsync(id);
+        return await context.Products
+            .Include(p => p.Category)
+            .FirstOrDefaultAsync(p => p.Id == id);
     }
 
     public async Task AddAsync(Product product)
