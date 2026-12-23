@@ -53,3 +53,28 @@
 .col-actions {
   text-align: right;
 }
+
+/* The Add form above the table: Name, Description and the button in one row */
+.add-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.add-card .field {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* Push the button down so it lines up with the inputs, not the labels */
+.add-card .btn {
+  margin-top: 27px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}

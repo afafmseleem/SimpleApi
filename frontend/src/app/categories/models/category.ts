@@ -7,3 +7,10 @@ export interface Category {
   description: string | null;
   createdAt: string;
 }
+
+// What we send to POST /api/categories.
+// Same shape as CreateCategoryDto in the API (Core/DTOs/Categories/CreateCategoryDto.cs).
+export interface CreateCategory {
+  name: string;
+  description: string | null;
+}

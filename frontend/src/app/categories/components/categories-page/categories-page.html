@@ -10,6 +10,39 @@
   </div>
 </header>
 
+<!-- Add form -->
+<form class="add-card" (submit)="addCategory($event)">
+  <div class="field">
+    <label for="name">Name</label>
+    <input
+      id="name"
+      autocomplete="off"
+      [formField]="addForm.name"
+      [class.invalid]="addForm.name().touched() && addForm.name().invalid()"
+    />
+    @if (addForm.name().touched() && addForm.name().invalid()) {
+      <p class="field-error">{{ addForm.name().errors()[0].message }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="description">Description <span class="muted">(optional)</span></label>
+    <input
+      id="description"
+      autocomplete="off"
+      [formField]="addForm.description"
+      [class.invalid]="addForm.description().touched() && addForm.description().invalid()"
+    />
+    @if (addForm.description().touched() && addForm.description().invalid()) {
+      <p class="field-error">{{ addForm.description().errors()[0].message }}</p>
+    }
+  </div>
+
+  <button type="submit" class="btn btn-primary" [disabled]="addForm().invalid() || saving()">
+    {{ saving() ? 'Adding…' : 'Add' }}
+  </button>
+</form>
+
 <div class="table-card">
   @if (categories.error()) {
     <div class="state">
