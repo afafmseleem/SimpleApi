@@ -78,7 +78,7 @@ export class ProductsPage {
       description: product.description ?? '',
       price: product.price,
       stock: product.stock,
-      categoryId: product.categoryId ? String(product.categoryId) : '',
+      categoryId:String(product.categoryId),
     });
   }
 

@@ -6,5 +6,8 @@ public record ProductDto(
     string? Description,
     decimal Price,
     int Stock,
+    int CategoryId,
+    string? CategoryName,
     DateTime CreatedAt,
-    DateTime? UpdatedAt);
+    DateTime? UpdatedAt
+    );

@@ -27,7 +27,8 @@ public class ProductService(IProductRepository repository) : IProductService
             Description = dto.Description,
             Price = dto.Price,
             Stock = dto.Stock,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            CategoryId = dto.CategoryId
         };
 
         await repository.AddAsync(product);
@@ -45,6 +46,7 @@ public class ProductService(IProductRepository repository) : IProductService
         product.Price = dto.Price;
         product.Stock = dto.Stock;
         product.UpdatedAt = DateTime.UtcNow;
+        product.CategoryId = dto.CategoryId;
 
         await repository.UpdateAsync(product);
 
@@ -62,5 +64,5 @@ public class ProductService(IProductRepository repository) : IProductService
     }
 
     private static ProductDto ToDto(Product p) =>
-        new(p.Id, p.Name, p.Description, p.Price, p.Stock, p.CreatedAt, p.UpdatedAt);
+        new(p.Id, p.Name, p.Description, p.Price, p.Stock, p.CategoryId, p.Category?.Name, p.CreatedAt, p.UpdatedAt);
 }

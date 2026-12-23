@@ -10,7 +10,7 @@ export interface Product {
   stock: number;
   createdAt: string;
   updatedAt: string | null;
-  categoryId?: number;
+  categoryId: number;
   categoryName?: string;
 }
 
