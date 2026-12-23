@@ -33,7 +33,8 @@ public class ProductService(IProductRepository repository) : IProductService
 
         await repository.AddAsync(product);
 
-        return ToDto(product);
+       var addedProduct = await repository.GetByIdAsync(product.Id);
+       return ToDto(addedProduct ?? product);
     }
 
     public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
@@ -50,7 +51,8 @@ public class ProductService(IProductRepository repository) : IProductService
 
         await repository.UpdateAsync(product);
 
-        return ToDto(product);
+        var updatedProduct = await repository.GetByIdAsync(product.Id);
+        return updatedProduct is null ? null : ToDto(updatedProduct);
     }
 
     public async Task<bool> DeleteAsync(int id)
