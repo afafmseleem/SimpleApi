@@ -18,42 +18,63 @@ export class CategoriesPage {
   // The list from GET /api/categories, with value(), isLoading() and error().
   protected readonly categories = this.categoryService.categories;
 
-  // ---------- Add ----------
+  // ---------- Form (Add + Edit) ----------
 
-  // What the user types in the Add form. Starts empty.
-  private readonly newCategory = signal({ name: '', description: '' });
+  // What the user types in the form. Starts empty.
+  private readonly formData = signal({ name: '', description: '' });
 
-  // The Add form, built on newCategory. Same rules as CreateCategoryDto in the API.
-  protected readonly addForm = form(this.newCategory, (category) => {
+  // The form, built on formData. Same rules as CreateCategoryDto and UpdateCategoryDto in the API.
+  protected readonly categoryForm = form(this.formData, (category) => {
     required(category.name, { message: 'Name is required.' });
     maxLength(category.name, 100, { message: 'Name can be at most 100 characters.' });
     maxLength(category.description, 200, { message: 'Description can be at most 200 characters.' });
   });
 
-  // True while the new category is being sent to the API.
+  // null = the form adds a new category.
+  // A number = the form edits the category with that id.
+  protected readonly editingId = signal<number | null>(null);
+
+  // True while the form is being sent to the API.
   protected readonly saving = signal(false);
 
-  // Add button: send the form to the API, then empty the form and load the list again.
-  protected addCategory(event: Event): void {
-    event.preventDefault(); // stop the browser from reloading the page
-    if (this.addForm().invalid()) return;
+  // Edit button in a row: put that category in the form.
+  protected startEdit(category: Category): void {
+    this.editingId.set(category.id);
+    this.categoryForm().reset({ name: category.name, description: category.description ?? '' });
+  }
 
-    const { name, description } = this.newCategory();
+  // Cancel button, and after saving: back to an empty Add form.
+  protected clearForm(): void {
+    this.editingId.set(null);
+    this.categoryForm().reset({ name: '', description: '' });
+  }
+
+  // Form button (Add or Save): send the form to the API, then empty it and load the list again.
+  protected saveCategory(event: Event): void {
+    event.preventDefault(); // stop the browser from reloading the page
+    if (this.categoryForm().invalid()) return;
+
+    const { name, description } = this.formData();
+    const input = { name: name.trim(), description: description.trim() || null };
+    const id = this.editingId();
+
+    // No id → POST (add a new one). An id → PUT (update that one).
+    const request =
+      id === null ? this.categoryService.create(input) : this.categoryService.update(id, input);
+
     this.saving.set(true); // start: lock the button
 
-    this.categoryService
-      .create({ name: name.trim(), description: description.trim() || null })
-      .subscribe({
-        next: () => {
-          this.saving.set(false); // done: unlock
-          this.addForm().reset({ name: '', description: '' }); // empty the form
-          this.categories.reload();
-        },
-        error: () => {
-          this.saving.set(false); // failed: unlock so the user can try again
-          alert('Could not add this category. Maybe the name already exists.');
-        },
-      });
+    request.subscribe({
+      next: () => {
+        this.saving.set(false); // done: unlock
+        this.clearForm();
+        this.categories.reload();
+      },
+      error: () => {
+        this.saving.set(false); // failed: unlock so the user can try again
+        alert('Could not save this category. Maybe the name already exists.');
+      },
+    });
   }
 
   // ---------- Delete ----------
@@ -72,6 +93,8 @@ export class CategoriesPage {
     this.categoryService.delete(category.id).subscribe({
       next: () => {
         this.deletingId.set(null); // done: unlock
+        // If the form was editing this category, it is gone now: empty the form.
+        if (this.editingId() === category.id) this.clearForm();
         this.categories.reload();
       },
       error: () => {

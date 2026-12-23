@@ -1,6 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Category, CreateCategory } from '../models/category';
+import { Category, CreateCategory, UpdateCategory } from '../models/category';
 
 // SERVICE: the only place that calls the API. Components ask it for data.
 // Talks to CategoriesController in the API.
@@ -18,6 +18,12 @@ export class CategoryService {
   // The API sends back the new category, with its id.
   create(input: CreateCategory) {
     return this.http.post<Category>(this.baseUrl, input);
+  }
+
+  // PUT /api/categories/{id}
+  // The API sends back the category after the change.
+  update(id: number, input: UpdateCategory) {
+    return this.http.put<Category>(`${this.baseUrl}/${id}`, input);
   }
 
   // DELETE /api/categories/{id}

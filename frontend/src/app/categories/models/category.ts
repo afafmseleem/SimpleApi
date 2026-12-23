@@ -14,3 +14,10 @@ export interface CreateCategory {
   name: string;
   description: string | null;
 }
+
+// What we send to PUT /api/categories/{id}.
+// Same shape as UpdateCategoryDto in the API (Core/DTOs/Categories/UpdateCategoryDto.cs).
+export interface UpdateCategory {
+  name: string;
+  description: string | null;
+}

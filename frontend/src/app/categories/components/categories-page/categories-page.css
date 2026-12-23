@@ -52,10 +52,21 @@
 
 .col-actions {
   text-align: right;
+  white-space: nowrap;
 }
 
-/* The Add form above the table: Name, Description and the button in one row */
-.add-card {
+/* Space between the Edit and Delete buttons */
+.col-actions .btn + .btn {
+  margin-left: 6px;
+}
+
+/* The row whose category is in the form right now */
+.editing-row td {
+  background: #eef3fe;
+}
+
+/* The form above the table: Name, Description and the buttons in one row */
+.form-card {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -67,14 +78,19 @@
   box-shadow: var(--shadow);
 }
 
-.add-card .field {
+.form-card .field {
   flex: 1;
   margin-bottom: 0;
 }
 
-/* Push the button down so it lines up with the inputs, not the labels */
-.add-card .btn {
+/* Push the buttons down so they line up with the inputs, not the labels */
+.form-actions {
+  display: flex;
+  gap: 8px;
   margin-top: 27px;
+}
+
+.form-actions .btn {
   padding-top: 10px;
   padding-bottom: 10px;
 }
