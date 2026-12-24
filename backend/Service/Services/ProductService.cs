@@ -52,7 +52,7 @@ public class ProductService(IProductRepository repository) : IProductService
         await repository.UpdateAsync(product);
 
         var updatedProduct = await repository.GetByIdAsync(product.Id);
-        return updatedProduct is null ? null : ToDto(updatedProduct);
+        return ToDto(updatedProduct ?? product);
     }
 
     public async Task<bool> DeleteAsync(int id)
