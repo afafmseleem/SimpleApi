@@ -5,22 +5,26 @@ using Core.Interfaces.Service;
 
 namespace Service.Services;
 
-public class ProductService(IProductRepository repository) : IProductService
+public class ProductService(IProductRepository productRepository, ICategoryRepository categoryRepository) : IProductService
 {
     public async Task<IEnumerable<ProductDto>> GetAllAsync()
     {
-        var products = await repository.GetAllAsync();
+        var products = await productRepository.GetAllAsync();
         return products.Select(ToDto).ToList();
     }
 
     public async Task<ProductDto?> GetByIdAsync(int id)
     {
-        var product = await repository.GetByIdAsync(id);
+        var product = await productRepository.GetByIdAsync(id);
         return product is null ? null : ToDto(product);
     }
 
     public async Task<ProductDto> CreateAsync(CreateProductDto dto)
     {
+        if (!await categoryRepository.ExistsAsync(dto.CategoryId))
+        {
+            throw new ArgumentException($"Category with ID {dto.CategoryId} does not exist.");
+        }
         var product = new Product
         {
             Name = dto.Name,
@@ -30,16 +34,16 @@ public class ProductService(IProductRepository repository) : IProductService
             CreatedAt = DateTime.UtcNow,
             CategoryId = dto.CategoryId
         };
+        
+        await productRepository.AddAsync(product);
 
-        await repository.AddAsync(product);
-
-       var addedProduct = await repository.GetByIdAsync(product.Id);
+       var addedProduct = await productRepository.GetByIdAsync(product.Id);
        return ToDto(addedProduct ?? product);
     }
 
     public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
     {
-        var product = await repository.GetByIdAsync(id);
+        var product = await productRepository.GetByIdAsync(id);
         if (product is null) return null;
 
         product.Name = dto.Name;
@@ -49,18 +53,18 @@ public class ProductService(IProductRepository repository) : IProductService
         product.UpdatedAt = DateTime.UtcNow;
         product.CategoryId = dto.CategoryId;
 
-        await repository.UpdateAsync(product);
+        await productRepository.UpdateAsync(product);
 
-        var updatedProduct = await repository.GetByIdAsync(product.Id);
+        var updatedProduct = await productRepository.GetByIdAsync(product.Id);
         return ToDto(updatedProduct ?? product);
     }
 
     public async Task<bool> DeleteAsync(int id)
     {
-        var product = await repository.GetByIdAsync(id);
+        var product = await productRepository.GetByIdAsync(id);
         if (product is null) return false;
 
-        await repository.DeleteAsync(product);
+        await productRepository.DeleteAsync(product);
 
         return true;
     }

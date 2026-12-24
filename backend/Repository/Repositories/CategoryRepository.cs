@@ -36,4 +36,8 @@ public class CategoryRepository(SimpleApiDbContext context) : ICategoryRepositor
         context.Categories.Remove(category);
         await context.SaveChangesAsync();
     }
+    public async Task<bool> ExistsAsync(int id)
+    {
+        return await context.Categories.AnyAsync(c => c.Id == id);
+    }
 }
