@@ -2,6 +2,7 @@ using Core.DTOs.Products;
 using Core.Entities;
 using Core.Interfaces.Repository;
 using Core.Interfaces.Service;
+using Core.Exceptions;
 
 namespace Service.Services;
 
@@ -23,7 +24,7 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
     {
         if (!await categoryRepository.ExistsAsync(dto.CategoryId))
         {
-            throw new ArgumentException($"Category with ID {dto.CategoryId} does not exist.");
+            throw new CategoryNotFoundException($"Category with ID {dto.CategoryId} does not exist.");
         }
         var product = new Product
         {
