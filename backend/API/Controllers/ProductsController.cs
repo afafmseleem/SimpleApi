@@ -1,6 +1,7 @@
 using Core.DTOs.Products;
 using Core.Interfaces.Service;
 using Microsoft.AspNetCore.Mvc;
+using Core.Exceptions;
 
 namespace API.Controllers;
 
@@ -27,8 +28,19 @@ public class ProductsController(IProductService productService) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ProductDto>> Create(CreateProductDto dto)
     {
+         try
+    {
         var product = await productService.CreateAsync(dto);
         return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
+    }
+    catch (CategoryNotFoundException ex)
+    {
+        return BadRequest(new
+        {
+            message = ex.Message
+        });
+    }
+      
     }
 
     // PUT: api/products/5
