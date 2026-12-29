@@ -47,8 +47,19 @@ public class ProductsController(IProductService productService) : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ProductDto>> Update(int id, UpdateProductDto dto)
     {
+         try
+    {
         var product = await productService.UpdateAsync(id, dto);
         return product is null ? NotFound() : Ok(product);
+    }
+    catch (CategoryNotFoundException ex)
+    {
+        return BadRequest(new
+        {
+            message = ex.Message
+        });
+    }
+
     }
 
     // DELETE: api/products/5

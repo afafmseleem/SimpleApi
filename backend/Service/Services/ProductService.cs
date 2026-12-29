@@ -44,6 +44,10 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
 
     public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
     {
+          if (!await categoryRepository.ExistsAsync(dto.CategoryId))
+        {
+            throw new CategoryNotFoundException($"Category with ID {dto.CategoryId} does not exist.");
+        }
         var product = await productRepository.GetByIdAsync(id);
         if (product is null) return null;
 
