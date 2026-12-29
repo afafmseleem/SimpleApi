@@ -26,12 +26,12 @@ public class ProductsController(IProductService productService) : ControllerBase
 
     // POST: api/products
     [HttpPost]
-    public async Task<ActionResult<bool>> Create(CreateProductDto dto)
+    public async Task<ActionResult<int>> Create(CreateProductDto dto)
     {
          try
     {
         var result = await productService.CreateAsync(dto);
-        return result ? Ok(result) : NotFound();
+        return Ok(result);
     }
     catch (CategoryNotFoundException ex)
     {

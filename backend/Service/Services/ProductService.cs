@@ -20,7 +20,7 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
         return product is null ? null : ToDto(product);
     }
 
-    public async Task<bool> CreateAsync(CreateProductDto dto)
+    public async Task<int> CreateAsync(CreateProductDto dto)
     {
         if (!await categoryRepository.ExistsAsync(dto.CategoryId))
         {
@@ -38,7 +38,7 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
         
         await productRepository.AddAsync(product);
 
-       return true;
+       return product.Id;
     }
 
     public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
