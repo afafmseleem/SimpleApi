@@ -20,7 +20,7 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
         return product is null ? null : ToDto(product);
     }
 
-    public async Task<ProductDto> CreateAsync(CreateProductDto dto)
+    public async Task<bool> CreateAsync(CreateProductDto dto)
     {
         if (!await categoryRepository.ExistsAsync(dto.CategoryId))
         {
@@ -38,18 +38,18 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
         
         await productRepository.AddAsync(product);
 
-       var addedProduct = await productRepository.GetByIdAsync(product.Id);
-       return ToDto(addedProduct ?? product);
+       return true;
     }
 
     public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
     {
+         var product = await productRepository.GetByIdAsync(id);
+        if (product is null) return null;
           if (!await categoryRepository.ExistsAsync(dto.CategoryId))
         {
             throw new CategoryNotFoundException($"Category with ID {dto.CategoryId} does not exist.");
         }
-        var product = await productRepository.GetByIdAsync(id);
-        if (product is null) return null;
+       
 
         product.Name = dto.Name;
         product.Description = dto.Description;
