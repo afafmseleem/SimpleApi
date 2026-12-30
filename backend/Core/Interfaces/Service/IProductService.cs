@@ -9,4 +9,5 @@ public interface IProductService
     Task<int> CreateAsync(CreateProductDto dto);
     Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto);
     Task<bool> DeleteAsync(int id);
+    Task<IEnumerable<ProductDto>> GetByCategoryIdAsync(int categoryId);
 }

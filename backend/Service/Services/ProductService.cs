@@ -49,8 +49,6 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
         {
             throw new CategoryNotFoundException($"Category with ID {dto.CategoryId} does not exist.");
         }
-       
-
         product.Name = dto.Name;
         product.Description = dto.Description;
         product.Price = dto.Price;
@@ -74,6 +72,11 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
         return true;
     }
 
+    public async Task<IEnumerable<ProductDto>> GetByCategoryIdAsync(int categoryId)
+    {   
+        var products = await productRepository.GetByCategoryIdAsync(categoryId);
+        return products.Select(ToDto).ToList();
+    }
     private static ProductDto ToDto(Product p) =>
         new(p.Id, p.Name, p.Description, p.Price, p.Stock, p.CategoryId, p.Category?.Name, p.CreatedAt, p.UpdatedAt);
 }

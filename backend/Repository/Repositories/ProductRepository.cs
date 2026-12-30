@@ -39,4 +39,13 @@ public class ProductRepository(SimpleApiDbContext context) : IProductRepository
         context.Products.Remove(product);
         await context.SaveChangesAsync();
     }
+    public async Task<IEnumerable<Product>> GetByCategoryIdAsync(int categoryId)
+    {
+        return await context.Products
+            .AsNoTracking()
+            .OrderBy(p => p.Id)
+            .Where(p => p.CategoryId == categoryId)
+            .Include(p => p.Category)
+            .ToListAsync();
+    }
 }

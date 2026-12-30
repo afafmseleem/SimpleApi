@@ -6,7 +6,7 @@ namespace API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class CategoriesController(ICategoryService categoryService) : ControllerBase
+public class CategoriesController(ICategoryService categoryService ,IProductService productService) : ControllerBase
 {
     // GET: api/categories
     [HttpGet]
@@ -45,5 +45,12 @@ public class CategoriesController(ICategoryService categoryService) : Controller
     {
         var deleted = await categoryService.DeleteAsync(id);
         return deleted ? NoContent() : NotFound();
+    }
+   [HttpGet("{categoryId:int}/products")]
+    public async Task<IActionResult> GetByCategoryId(int categoryId)
+    {
+        var products = await productService.GetByCategoryIdAsync(categoryId);
+
+        return Ok(products);
     }
 }
