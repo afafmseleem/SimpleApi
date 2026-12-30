@@ -31,7 +31,7 @@ public class ProductsController(IProductService productService) : ControllerBase
          try
     {
         var result = await productService.CreateAsync(dto);
-        return StatusCode(201, result);
+        return CreatedAtAction(nameof(GetById), new { id = result }, result);
     }
     catch (CategoryNotFoundException ex)
     {
@@ -50,7 +50,7 @@ public class ProductsController(IProductService productService) : ControllerBase
          try
     {
         var product = await productService.UpdateAsync(id, dto);
-        return product is null ? NotFound() : StatusCode(201, product);
+        return product is null ? NotFound() : Ok(product);
     }
     catch (CategoryNotFoundException ex)
     {
