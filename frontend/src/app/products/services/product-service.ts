@@ -17,7 +17,7 @@ export class ProductService {
   // POST /api/products
   // The API sends back the new product, with its id.
   create(input: CreateProduct) {
-    return this.http.post<Product>(this.baseUrl, input);
+    return this.http.post<number>(this.baseUrl, input);
   }
 
   // PUT /api/products/{id}

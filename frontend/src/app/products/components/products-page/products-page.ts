@@ -1,6 +1,8 @@
 import { DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
+import { Observable } from 'rxjs';
 import { CategoryService } from '../../../categories/services/category-service';
 import { Product } from '../../models/product';
 import { ProductService } from '../../services/product-service';
@@ -104,7 +106,8 @@ export class ProductsPage {
     const id = this.editingId();
 
     // No id → POST (add a new one). An id → PUT (update that one).
-    const request =
+    // POST gives back a number (the new id), PUT gives back a Product.
+    const request: Observable<number | Product> =
       id === null ? this.productService.create(input) : this.productService.update(id, input);
 
     this.saving.set(true); // start: lock the button
@@ -115,9 +118,13 @@ export class ProductsPage {
         this.clearForm();
         this.products.reload();
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.saving.set(false); // failed: unlock so the user can try again
-        alert('Could not save this product.');
+        // err.error is the body the API sent: { message: '...' }.
+        // status 0 = we never reached the API, so there is no message from it.
+        const apiMessage = err.status === 0 ? null : err.error?.message;
+        // No message from the API → our own sentence.
+        alert(apiMessage ?? 'Could not save this product.');
       },
     });
   }
