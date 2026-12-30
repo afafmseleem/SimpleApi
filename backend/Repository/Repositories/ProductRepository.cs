@@ -43,8 +43,8 @@ public class ProductRepository(SimpleApiDbContext context) : IProductRepository
     {
         return await context.Products
             .AsNoTracking()
-            .OrderBy(p => p.Id)
             .Where(p => p.CategoryId == categoryId)
+            .OrderBy(p => p.Id)
             .Include(p => p.Category)
             .ToListAsync();
     }

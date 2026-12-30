@@ -35,17 +35,17 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
             CreatedAt = DateTime.UtcNow,
             CategoryId = dto.CategoryId
         };
-        
+
         await productRepository.AddAsync(product);
 
-       return product.Id;
+        return product.Id;
     }
 
     public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
     {
-         var product = await productRepository.GetByIdAsync(id);
+        var product = await productRepository.GetByIdAsync(id);
         if (product is null) return null;
-          if (!await categoryRepository.ExistsAsync(dto.CategoryId))
+        if (!await categoryRepository.ExistsAsync(dto.CategoryId))
         {
             throw new CategoryNotFoundException($"Category with ID {dto.CategoryId} does not exist.");
         }
@@ -73,7 +73,11 @@ public class ProductService(IProductRepository productRepository, ICategoryRepos
     }
 
     public async Task<IEnumerable<ProductDto>> GetByCategoryIdAsync(int categoryId)
-    {   
+    {
+        if (!await categoryRepository.ExistsAsync(categoryId))
+        {
+            throw new CategoryNotFoundException($"Category with ID {categoryId} does not exist.");
+        }
         var products = await productRepository.GetByCategoryIdAsync(categoryId);
         return products.Select(ToDto).ToList();
     }

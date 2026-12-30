@@ -28,37 +28,37 @@ public class ProductsController(IProductService productService) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<int>> Create(CreateProductDto dto)
     {
-         try
-    {
-        var result = await productService.CreateAsync(dto);
-        return CreatedAtAction(nameof(GetById), new { id = result }, result);
-    }
-    catch (CategoryNotFoundException ex)
-    {
-        return BadRequest(new
+        try
         {
-            message = ex.Message
-        });
-    }
-      
+            var result = await productService.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = result }, result);
+        }
+        catch (CategoryNotFoundException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+
     }
 
     // PUT: api/products/5
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ProductDto>> Update(int id, UpdateProductDto dto)
     {
-         try
-    {
-        var product = await productService.UpdateAsync(id, dto);
-        return product is null ? NotFound() : Ok(product);
-    }
-    catch (CategoryNotFoundException ex)
-    {
-        return BadRequest(new
+        try
         {
-            message = ex.Message
-        });
-    }
+            var product = await productService.UpdateAsync(id, dto);
+            return product is null ? NotFound() : Ok(product);
+        }
+        catch (CategoryNotFoundException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
 
     }
 

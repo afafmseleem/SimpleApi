@@ -1,12 +1,14 @@
 using Core.DTOs.Categories;
 using Core.Interfaces.Service;
 using Microsoft.AspNetCore.Mvc;
+using Core.Exceptions;
+using Core.DTOs.Products;
 
 namespace API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class CategoriesController(ICategoryService categoryService ,IProductService productService) : ControllerBase
+public class CategoriesController(ICategoryService categoryService, IProductService productService) : ControllerBase
 {
     // GET: api/categories
     [HttpGet]
@@ -46,11 +48,21 @@ public class CategoriesController(ICategoryService categoryService ,IProductServ
         var deleted = await categoryService.DeleteAsync(id);
         return deleted ? NoContent() : NotFound();
     }
-   [HttpGet("{categoryId:int}/products")]
-    public async Task<IActionResult> GetByCategoryId(int categoryId)
+    [HttpGet("{categoryId:int}/products")]
+    public async Task<ActionResult<IEnumerable<ProductDto>>> GetByCategoryId(int categoryId)
     {
-        var products = await productService.GetByCategoryIdAsync(categoryId);
 
-        return Ok(products);
+        try
+        {
+            var products = await productService.GetByCategoryIdAsync(categoryId);
+            return Ok(products);
+        }
+        catch (CategoryNotFoundException ex)
+        {
+            return NotFound(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }
