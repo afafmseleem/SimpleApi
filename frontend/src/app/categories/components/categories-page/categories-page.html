@@ -89,6 +89,13 @@
             <td class="muted">{{ category.description ?? '—' }}</td>
             <td class="muted nowrap">{{ category.createdAt | date: 'mediumDate' }}</td>
             <td class="col-actions">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="showProducts(category)"
+              >
+                Products
+              </button>
               <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(category)">
                 Edit
               </button>
@@ -107,3 +114,60 @@
     </table>
   }
 </div>
+
+<!-- Dialog: the products of one category. (close) runs for the Close button and for the Esc key -->
+<dialog #productsDialog aria-labelledby="products-title" (close)="viewedCategory.set(null)">
+  <div class="dialog-header">
+    <h2 id="products-title">Products in {{ viewedCategory()?.name }}</h2>
+  </div>
+
+  <div class="dialog-body">
+    <div class="table-card products-list">
+      @if (categoryProducts.statusCode() === 404) {
+        <div class="state">
+          <p>This category does not exist anymore.</p>
+        </div>
+      } @else if (categoryProducts.error()) {
+        <div class="state">
+          <p>Could not load the products.</p>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="categoryProducts.reload()"
+          >
+            Try again
+          </button>
+        </div>
+      } @else if (!categoryProducts.hasValue()) {
+        <div class="state muted">Loading…</div>
+      } @else if (categoryProducts.value().length === 0) {
+        <div class="state">
+          <p class="muted">No products in this category yet.</p>
+        </div>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="num">Price</th>
+              <th class="num">Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of categoryProducts.value(); track product.id) {
+              <tr>
+                <td class="name">{{ product.name }}</td>
+                <td class="num">{{ product.price | number: '1.2-2' }}</td>
+                <td class="num">{{ product.stock }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+
+  <div class="dialog-footer">
+    <button type="button" class="btn btn-secondary" (click)="productsDialog.close()">Close</button>
+  </div>
+</dialog>

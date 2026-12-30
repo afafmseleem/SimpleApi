@@ -55,9 +55,22 @@
   white-space: nowrap;
 }
 
-/* Space between the Edit and Delete buttons */
+/* Space between the buttons in a row */
 .col-actions .btn + .btn {
   margin-left: 6px;
+}
+
+/* Numbers sit on the right so their digits line up */
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The table in the products dialog: a long list scrolls, the Close button stays in view */
+.products-list {
+  max-height: 50vh;
+  margin-bottom: 8px;
 }
 
 /* The row whose category is in the form right now */

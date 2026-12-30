@@ -1,5 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { Product } from '../../products/models/product';
 import { Category, CreateCategory, UpdateCategory } from '../models/category';
 
 // SERVICE: the only place that calls the API. Components ask it for data.
@@ -13,6 +14,16 @@ export class CategoryService {
   // GET /api/categories
   // The list lives in signals: value(), isLoading(), error(). Call reload() to fetch it again.
   readonly categories = httpResource<Category[]>(() => this.baseUrl);
+
+  // GET /api/categories/{id}/products
+  // categoryId is a function, so the request runs again each time the id changes.
+  // No id (undefined) → no request at all.
+  productsOf(categoryId: () => number | undefined) {
+    return httpResource<Product[]>(() => {
+      const id = categoryId();
+      return id === undefined ? undefined : `${this.baseUrl}/${id}/products`;
+    });
+  }
 
   // POST /api/categories
   // The API sends back the new category, with its id.

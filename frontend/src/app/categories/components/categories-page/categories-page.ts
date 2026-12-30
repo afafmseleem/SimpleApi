@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormField, form, maxLength, required } from '@angular/forms/signals';
 import { Category } from '../../models/category';
 import { CategoryService } from '../../services/category-service';
@@ -8,7 +8,7 @@ import { CategoryService } from '../../services/category-service';
 // It gets its data from CategoryService, never from the API directly.
 @Component({
   selector: 'app-categories-page',
-  imports: [DatePipe, FormField],
+  imports: [DatePipe, DecimalPipe, FormField],
   templateUrl: './categories-page.html',
   styleUrl: './categories-page.css',
 })
@@ -75,6 +75,27 @@ export class CategoriesPage {
         alert('Could not save this category. Maybe the name already exists.');
       },
     });
+  }
+
+  // ---------- Products of one category ----------
+
+  // The category whose products are open in the dialog, or null if the dialog is closed.
+  protected readonly viewedCategory = signal<Category | null>(null);
+
+  // The list from GET /api/categories/{id}/products.
+  // Nothing is requested while viewedCategory is null.
+  protected readonly categoryProducts = this.categoryService.productsOf(
+    () => this.viewedCategory()?.id,
+  );
+
+  // The <dialog #productsDialog> in the .html file.
+  private readonly productsDialog =
+    viewChild.required<ElementRef<HTMLDialogElement>>('productsDialog');
+
+  // Products button in a row: choose the category (this starts the request), then open the dialog.
+  protected showProducts(category: Category): void {
+    this.viewedCategory.set(category);
+    this.productsDialog().nativeElement.showModal();
   }
 
   // ---------- Delete ----------
