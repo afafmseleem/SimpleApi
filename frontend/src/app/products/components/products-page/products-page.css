@@ -12,6 +12,11 @@
   margin: 2px 0 0;
 }
 
+/* The search box above the table */
+.search {
+  max-width: 320px;
+}
+
 /* Loading, empty and error messages inside the table card */
 .state {
   display: flex;

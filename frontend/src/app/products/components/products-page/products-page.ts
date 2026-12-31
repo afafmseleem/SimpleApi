@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
-import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { FormField, debounce, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Observable } from 'rxjs';
 import { CategoryService } from '../../../categories/services/category-service';
 import { Product } from '../../models/product';
@@ -38,11 +38,31 @@ export class ProductsPage {
   private readonly productService = inject(ProductService);
   private readonly categoryService = inject(CategoryService);
 
-  // The list from GET /api/products, with value(), isLoading() and error().
-  protected readonly products = this.productService.products;
-
   // The list from GET /api/categories, for the Category drop-down.
   protected readonly categories = this.categoryService.categories;
+
+  // ---------- List + Search ----------
+
+  // The text of the search box, after the user stops typing.
+  private readonly searchText = signal('');
+
+  // The search box. debounce = wait 300 ms after the last letter, then fill searchText.
+  // So we send one request per word, not one per letter.
+  protected readonly searchForm = form(this.searchText, (text) => debounce(text, 300));
+
+  // The text we send to the API. A space before or after it does not start a new request.
+  protected readonly search = computed(() => this.searchText().trim());
+
+  // The list from GET /api/products?search=..., with value(), isLoading() and error().
+  // It asks the API again by itself each time search() changes.
+  protected readonly products = this.productService.productsMatching(this.search);
+
+  // The rows on the screen. value() is empty while a new search is loading,
+  // so we keep the old rows until the new ones arrive. Without this the table blinks.
+  protected readonly rows = linkedSignal<Product[] | undefined, Product[] | undefined>({
+    source: () => (this.products.hasValue() ? this.products.value() : undefined),
+    computation: (newRows, previous) => newRows ?? previous?.value,
+  });
 
   // ---------- Form (Add + Edit) ----------
 
@@ -80,7 +100,7 @@ export class ProductsPage {
       description: product.description ?? '',
       price: product.price,
       stock: product.stock,
-      categoryId:String(product.categoryId),
+      categoryId: String(product.categoryId),
     });
   }
 

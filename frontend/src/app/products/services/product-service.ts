@@ -10,12 +10,19 @@ export class ProductService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/products';
 
-  // GET /api/products
-  // The list lives in signals: value(), isLoading(), error(). Call reload() to fetch it again.
-  readonly products = httpResource<Product[]>(() => this.baseUrl);
+  // GET /api/products?search=...
+  // search is a function, so the request runs again each time the text changes.
+  // Empty text → no ?search= at all → the API sends every product.
+  // "params" writes the text safely in the URL, even with & + # in it.
+  productsMatching(search: () => string) {
+    return httpResource<Product[]>(() => {
+      const text = search();
+      return { url: this.baseUrl, params: text ? { search: text } : undefined };
+    });
+  }
 
   // POST /api/products
-  // The API sends back the new product, with its id.
+  // The API sends back only the id of the new product.
   create(input: CreateProduct) {
     return this.http.post<number>(this.baseUrl, input);
   }

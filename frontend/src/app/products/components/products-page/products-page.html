@@ -1,10 +1,10 @@
 <header class="page-header">
   <div>
     <h1>Products</h1>
-    @if (products.hasValue()) {
+    @if (!products.error() && rows(); as list) {
       <p class="muted subtitle">
-        {{ products.value().length }}
-        {{ products.value().length === 1 ? 'product' : 'products' }}
+        {{ list.length }}
+        {{ list.length === 1 ? 'product' : 'products' }}
       </p>
     }
   </div>
@@ -108,6 +108,18 @@
   </div>
 </form>
 
+<!-- Search: asks the API again after the user stops typing -->
+<div class="field search">
+  <label for="search" class="visually-hidden">Search products by name</label>
+  <input
+    id="search"
+    type="search"
+    placeholder="Search by name…"
+    autocomplete="off"
+    [formField]="searchForm"
+  />
+</div>
+
 <div class="table-card">
   @if (products.error()) {
     <div class="state">
@@ -116,11 +128,15 @@
         Try again
       </button>
     </div>
-  } @else if (!products.hasValue()) {
+  } @else if (!rows()?.length && products.isLoading()) {
     <div class="state muted">Loading…</div>
-  } @else if (products.value().length === 0) {
+  } @else if (!rows()?.length) {
     <div class="state">
-      <p class="muted">No products yet.</p>
+      @if (search()) {
+        <p class="muted">No products match "{{ search() }}".</p>
+      } @else {
+        <p class="muted">No products yet.</p>
+      }
     </div>
   } @else {
     <table class="table">
@@ -135,7 +151,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (product of products.value(); track product.id) {
+        @for (product of rows(); track product.id) {
           <tr [class.editing-row]="editingId() === product.id">
             <td class="col-id"><span class="id-badge">#{{ product.id }}</span></td>
             <td>
