@@ -6,10 +6,16 @@ namespace Repository.Repositories;
 
 public class ProductRepository(SimpleApiDbContext context) : IProductRepository
 {
-    public async Task<IEnumerable<Product>> GetAllAsync()
+    public async Task<IEnumerable<Product>> GetAllAsync(string? search)
     {
-        return await context.Products
-            .AsNoTracking()
+        var query = context.Products
+            .AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            search = search.Trim();
+            query = query.Where(p => p.Name.Contains(search));
+        }
+        return await query
             .OrderBy(p => p.Id)
             .Include(p => p.Category)
             .ToListAsync();

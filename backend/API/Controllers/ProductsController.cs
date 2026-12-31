@@ -11,9 +11,10 @@ public class ProductsController(IProductService productService) : ControllerBase
 {
     // GET: api/products
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll()
+    public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll([FromQuery] string? search)
     {
-        return Ok(await productService.GetAllAsync());
+        var products = await productService.GetAllAsync(search);
+        return Ok(products);
     }
 
     // GET: api/products/5

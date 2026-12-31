@@ -8,9 +8,9 @@ namespace Service.Services;
 
 public class ProductService(IProductRepository productRepository, ICategoryRepository categoryRepository) : IProductService
 {
-    public async Task<IEnumerable<ProductDto>> GetAllAsync()
+    public async Task<IEnumerable<ProductDto>> GetAllAsync(string? search)
     {
-        var products = await productRepository.GetAllAsync();
+        var products = await productRepository.GetAllAsync(search);
         return products.Select(ToDto).ToList();
     }
 
